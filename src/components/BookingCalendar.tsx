@@ -30,28 +30,28 @@ export default function BookingCalendar({ selectedDate, onDateSelect }: BookingC
   const isCurrentMonthOrFuture = viewMonth >= startOfMonth(today);
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-4">
+    <div className="rounded-xl border border-line bg-raised p-4">
       {/* Month navigation */}
       <div className="flex items-center justify-between mb-4">
         <button
           onClick={prevMonth}
           disabled={!isCurrentMonthOrFuture || isSameMonth(viewMonth, today)}
-          className="p-2 rounded-lg hover:bg-slate-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+          className="p-2 rounded-lg hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           aria-label="Previous month"
         >
-          <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <h3 className="font-semibold text-slate-800 text-sm">
+        <h3 className="font-semibold text-white text-sm">
           {format(viewMonth, 'MMMM yyyy')}
         </h3>
         <button
           onClick={nextMonth}
-          className="p-2 rounded-lg hover:bg-slate-100 transition-colors"
+          className="p-2 rounded-lg hover:bg-white/10 transition-colors"
           aria-label="Next month"
         >
-          <svg className="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
           </svg>
         </button>
@@ -60,7 +60,7 @@ export default function BookingCalendar({ selectedDate, onDateSelect }: BookingC
       {/* Day headers */}
       <div className="grid grid-cols-7 mb-1">
         {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => (
-          <div key={d} className="text-center text-xs font-medium text-slate-400 py-1">
+          <div key={d} className="text-center text-xs font-medium text-muted py-1">
             {d}
           </div>
         ))}
@@ -83,12 +83,12 @@ export default function BookingCalendar({ selectedDate, onDateSelect }: BookingC
               className={`
                 relative h-9 w-full rounded-lg text-sm font-medium transition-all duration-150
                 ${isSelected
-                  ? 'bg-indigo-600 text-white shadow-md'
+                  ? 'bg-accent text-ink font-bold'
                   : available
-                    ? 'text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
-                    : 'text-slate-300 cursor-not-allowed'
+                    ? 'text-white hover:bg-white/10'
+                    : 'text-muted/30 cursor-not-allowed'
                 }
-                ${isTodayDate && !isSelected ? 'ring-2 ring-indigo-300' : ''}
+                ${isTodayDate && !isSelected ? 'ring-1 ring-accent/60' : ''}
               `}
             >
               {format(day, 'd')}
@@ -97,7 +97,7 @@ export default function BookingCalendar({ selectedDate, onDateSelect }: BookingC
         })}
       </div>
 
-      <p className="text-xs text-slate-400 mt-3 text-center">
+      <p className="text-xs text-muted mt-3 text-center">
         Weekdays only · Mon – Fri
       </p>
     </div>

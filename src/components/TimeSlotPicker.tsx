@@ -25,37 +25,32 @@ export default function TimeSlotPicker({ date, selectedSlot, onSlotSelect }: Tim
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-24">
-        <div className="animate-spin w-6 h-6 border-2 border-indigo-600 border-t-transparent rounded-full" />
+      <div className="flex h-24 items-center justify-center">
+        <div className="h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
       </div>
     );
   }
 
   if (slots.length === 0) {
-    return (
-      <p className="text-slate-500 text-sm text-center py-6">No slots available for this date.</p>
-    );
+    return <p className="py-6 text-center text-sm text-muted">No slots available for this date.</p>;
   }
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {slots.map((slot) => (
         <button
           key={slot.id}
           onClick={() => slot.available && onSlotSelect(slot.time)}
           disabled={!slot.available}
-          className={`
-            py-2.5 px-3 rounded-lg text-sm font-medium border transition-all duration-150
-            ${selectedSlot === slot.time
-              ? 'bg-indigo-600 border-indigo-600 text-white shadow-sm'
+          className={`rounded-lg border px-3 py-2.5 text-sm font-medium transition-colors ${
+            selectedSlot === slot.time
+              ? 'border-accent bg-accent text-ink'
               : slot.available
-                ? 'bg-white border-slate-200 text-slate-700 hover:border-indigo-400 hover:text-indigo-600'
-                : 'bg-slate-50 border-slate-100 text-slate-300 cursor-not-allowed'
-            }
-          `}
+                ? 'border-line bg-raised text-white hover:border-white/30'
+                : 'cursor-not-allowed border-line text-muted/40'
+          }`}
         >
           {slot.label}
-          {!slot.available && <span className="block text-xs font-normal">Booked</span>}
         </button>
       ))}
     </div>

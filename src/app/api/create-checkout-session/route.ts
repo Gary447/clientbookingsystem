@@ -1,28 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
-import type { BookingMetadata } from '@/lib/stripe';
+import { getStripe } from '@/lib/stripe';
+import { SERVICES } from '@/lib/catalog';
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const {
-      customerName,
-      customerEmail,
-      customerPhone,
-      bookingDate,
-      bookingTime,
-      service,
-      servicePrice,
-      priceInPence,
-    } = body as BookingMetadata & { priceInPence: number };
+    const { customerName, customerEmail, customerPhone, bookingDate, bookingTime, serviceId } =
+      (await request.json()) as Record<string, string>;
 
-    if (!customerName || !customerEmail || !customerPhone || !bookingDate || !bookingTime || !service) {
+    if (!customerName || !customerEmail || !customerPhone || !bookingDate || !bookingTime || !serviceId) {
       return NextResponse.json({ error: 'Missing required booking fields' }, { status: 400 });
     }
 
+    // Price is looked up on the server, never trusted from the browser
+    const service = SERVICES.find((s) => s.id === serviceId);
+    if (!service) return NextResponse.json({ error: 'Unknown service' }, { status: 400 });
+
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
 
-    const session = await stripe.checkout.sessions.create({
+    const session = await getStripe().checkout.sessions.create({
       payment_method_types: ['card'],
       mode: 'payment',
       customer_email: customerEmail,
@@ -31,22 +26,23 @@ export async function POST(request: NextRequest) {
           price_data: {
             currency: 'gbp',
             product_data: {
-              name: service,
+              name: service.name,
               description: `Booking for ${bookingDate} at ${bookingTime}`,
             },
-            unit_amount: priceInPence,
+            unit_amount: service.priceInPence,
           },
           quantity: 1,
         },
       ],
       metadata: {
+        kind: 'booking',
         customerName,
         customerEmail,
         customerPhone,
         bookingDate,
         bookingTime,
-        service,
-        servicePrice,
+        service: service.name,
+        servicePrice: service.price,
       },
       success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/cancel`,

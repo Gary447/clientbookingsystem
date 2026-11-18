@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
+import { getStripe } from '@/lib/stripe';
 import { sendConfirmationEmail } from '@/lib/nodemailer';
 import { appendToGoogleSheets } from '@/lib/googleSheets';
 import type Stripe from 'stripe';
@@ -22,7 +22,7 @@ export async function POST(request: NextRequest) {
 
   let event: Stripe.Event;
   try {
-    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
+    event = getStripe().webhooks.constructEvent(body, signature, webhookSecret);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Webhook signature verification failed';
     console.error('Webhook verification failed:', message);
@@ -35,6 +35,25 @@ export async function POST(request: NextRequest) {
 
     if (!metadata) {
       console.error('No metadata on checkout session:', session.id);
+      return NextResponse.json({ received: true });
+    }
+
+    // Membership sign-ups: log to Sheets only (booking email doesn't apply)
+    if (metadata.kind === 'membership') {
+      try {
+        await appendToGoogleSheets({
+          timestamp: new Date().toISOString(),
+          name: session.customer_details?.name ?? '',
+          email: session.customer_details?.email ?? '',
+          phone: session.customer_details?.phone ?? '',
+          service: `Membership: ${metadata.plan} (${metadata.billing})`,
+          bookingDate: '',
+          bookingTime: '',
+          paymentStatus: 'subscribed',
+        });
+      } catch (sheetsError) {
+        console.error('Failed to log membership to Google Sheets:', sheetsError);
+      }
       return NextResponse.json({ received: true });
     }
 

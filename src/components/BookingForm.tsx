@@ -33,14 +33,14 @@ export default function BookingForm({ onSubmit, loading }: BookingFormProps) {
   };
 
   const inputClass = (field: string) =>
-    `w-full px-3 py-2.5 rounded-lg border text-sm transition-colors outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${
-      errors[field] ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
+    `w-full px-3 py-2.5 rounded-lg border text-sm transition-colors outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent text-white placeholder:text-muted/60 ${
+      errors[field] ? 'border-red-500 bg-red-500/10' : 'border-line bg-ink'
     }`;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+        <label className="block text-sm font-medium text-white mb-1">Full Name</label>
         <input
           type="text"
           value={name}
@@ -48,11 +48,11 @@ export default function BookingForm({ onSubmit, loading }: BookingFormProps) {
           placeholder="Jane Smith"
           className={inputClass('name')}
         />
-        {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
+        {errors.name && <p className="text-red-400 text-xs mt-1">{errors.name}</p>}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+        <label className="block text-sm font-medium text-white mb-1">Email Address</label>
         <input
           type="email"
           value={email}
@@ -60,11 +60,11 @@ export default function BookingForm({ onSubmit, loading }: BookingFormProps) {
           placeholder="jane@example.com"
           className={inputClass('email')}
         />
-        {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
+        {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email}</p>}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-slate-700 mb-1">Mobile / Phone Number</label>
+        <label className="block text-sm font-medium text-white mb-1">Mobile / Phone Number</label>
         <input
           type="tel"
           value={phone}
@@ -72,17 +72,17 @@ export default function BookingForm({ onSubmit, loading }: BookingFormProps) {
           placeholder="+44 7700 900000"
           className={inputClass('phone')}
         />
-        {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
+        {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
       </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white font-semibold py-3 px-6 rounded-xl transition-colors duration-200 flex items-center justify-center gap-2 mt-2"
+        className="btn-primary w-full mt-2"
       >
         {loading ? (
           <>
-            <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+            <div className="animate-spin w-4 h-4 border-2 border-ink border-t-transparent rounded-full" />
             Redirecting to payment…
           </>
         ) : (
